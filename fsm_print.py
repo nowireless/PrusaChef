@@ -23,6 +23,17 @@ from transitions import Machine
 #         "StirA", "StirB", "StirC"
 #     ]
 
+servo = serial.Serial('/dev/cu.usbmodem2101', 9600)
+
+def servoIn():
+    print("SERVO IN")
+    servo.write("in\n".encode())
+
+def servoOut():
+    print("SERVO OUT")
+    servo.write("out\n".encode())
+
+
 ser = serial.Serial('/dev/cu.usbmodem101', 115200)
 
 def sendFile(file):
@@ -181,6 +192,15 @@ lastButton = False
 #
 # Main
 #
+
+# servoIn()
+# servoIn()
+
+# time.sleep(4)
+# servoOut()
+# time.sleep(4)
+# servoIn()
+# exit(0)
 
 # Send GCode setup
 sendFile("./setup.gcode")
@@ -507,6 +527,11 @@ while True:
 
         print(f' Waiting for drop to complete...')
         time.sleep(15)
+
+        servoOut()
+        time.sleep(3)
+        servoIn()
+
         print(f' Done waiting!')
 
         currentHighLevelState = HighLevelState.Stir
