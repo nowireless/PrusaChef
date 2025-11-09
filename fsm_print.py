@@ -8,7 +8,7 @@ from enum import Enum
 from datetime import datetime
 # from flask import Flask
 import subprocess
-
+import requests
 
 
 from transitions import Machine
@@ -23,7 +23,7 @@ from transitions import Machine
 #         "StirA", "StirB", "StirC"
 #     ]
 
-ser = serial.Serial('/dev/cu.usbmodem2101', 115200)
+ser = serial.Serial('/dev/cu.usbmodem101', 115200)
 
 def sendFile(file):
     print(f'Sending file: {file}')
@@ -55,6 +55,21 @@ def runPath(path):
     print(f"-->Printer: Running path: {path}")
     time.sleep(1.0)
     print(f"-->Printer: Done with path: {path}")
+
+def getButtonState():
+    try:
+        print("Doing get on: http://192.168.4.1/button")
+        r = requests.get("http://192.168.4.1/button")
+        print(f"  Status: {r.status_code}")
+        print(f"  JSON: {r.json()}")
+        return r.json()["state"]
+    except:
+        return False
+    
+def doThrow():
+    r = requests.get("http://192.168.4.1/trigger")
+    time.sleep(10)
+
 
 #
 # Enums
@@ -198,12 +213,13 @@ while True:
     #
 
     # TODO read from arduino or something
-    buttonPressed = False
-    with open('button', 'r') as f:
-        if f.readline().strip() == "1":
-            buttonPressed = True
-    print(f"Button Press")
-    print(f"  {buttonPressed}")
+    # buttonPressed = False
+    # with open('button', 'r') as f:
+    #     if f.readline().strip() == "1":
+    #         buttonPressed = True
+    # print(f"Button Press")
+    # print(f"  {buttonPressed}")
+    buttonPressed = getButtonState()
 
 
     #
@@ -217,10 +233,10 @@ while True:
         if startedCooking[StirZones.A] is not None and (now - startedCooking[StirZones.A]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.A] < 4:
             print("CHANGE: Onion in stir zone A is cooked and warming zone A is not full, going to warm A")
             currentHighLevelState = HighLevelState.WarmA
-        elif startedCooking[StirZones.B] is not None and (now - startedCooking[StirZones.B]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.B] < 3:
+        elif startedCooking[StirZones.B] is not None and (now - startedCooking[StirZones.B]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.B] < 4:
             print("CHANGE: Onion in stir zone B is cooked and warming zone B is not full, going to warm A")
             currentHighLevelState = HighLevelState.WarmB
-        elif startedCooking[StirZones.C] is not None and (now - startedCooking[StirZones.C]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.C] < 3:
+        elif startedCooking[StirZones.C] is not None and (now - startedCooking[StirZones.C]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.C] < 4:
             print("CHANGE: Onion in stir zone C is cooked and warming zone C is not full, going to warm C")
             currentHighLevelState = HighLevelState.WarmC
 
@@ -244,6 +260,7 @@ while True:
         # Highest priority
         if not lastButton and buttonPressed:
             print("CHANGE: Button pressed, going to dispense")
+            subprocess.run(["say", "onion", "onions", "onions"])
             currentHighLevelState = HighLevelState.Dispense
         lastButton = buttonPressed
 
@@ -315,6 +332,7 @@ while True:
                 f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
                 f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
                 f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                
 
                 # Start
                 f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_DOWN} F4000',
@@ -324,6 +342,8 @@ while True:
             ])
 
             stirState = StirStates.StirB
+            if doSalt:
+                doSalt = False
         elif stirState is StirStates.StirB:
             # Stir B
             print(f'    Stirring B')
@@ -383,7 +403,7 @@ while True:
                 f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
                 f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
                 f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
-
+               
 
                 # Start
                 f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_START} Z{Z_DOWN} F4000',
@@ -393,6 +413,9 @@ while True:
             ])
 
             stirState = StirStates.StirC
+            if doSalt:
+                doSalt = False
+
         elif stirState is StirStates.StirC:
             # Stir B
             print(f'    Stirring C')
@@ -459,6 +482,10 @@ while True:
             ])
 
             stirState = StirStates.StirA
+
+            if doSalt:
+                doSalt = False
+
         else:
             print(f'Unknown last stir state: {stirState}')
             continue
@@ -483,6 +510,7 @@ while True:
         print(f' Done waiting!')
 
         currentHighLevelState = HighLevelState.Stir
+        doSalt = True
 
     elif currentHighLevelState is HighLevelState.WarmA:
         print(f'  Last Stirred: {stirState}')
@@ -743,7 +771,8 @@ while True:
         ])
 
         print(f"  Firing!!!!!!!")
-        time.sleep(5)
+        doThrow()
+        # time.sleep(5)
 
         
     else:
