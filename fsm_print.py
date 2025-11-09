@@ -7,6 +7,8 @@ import time
 from enum import Enum
 from datetime import datetime
 # from flask import Flask
+import subprocess
+
 
 
 from transitions import Machine
@@ -212,7 +214,7 @@ while True:
         # Check Zones cooking time
         # Lowest priority
         now = time.time()
-        if startedCooking[StirZones.A] is not None and (now - startedCooking[StirZones.A]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.A] < 3:
+        if startedCooking[StirZones.A] is not None and (now - startedCooking[StirZones.A]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.A] < 4:
             print("CHANGE: Onion in stir zone A is cooked and warming zone A is not full, going to warm A")
             currentHighLevelState = HighLevelState.WarmA
         elif startedCooking[StirZones.B] is not None and (now - startedCooking[StirZones.B]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.B] < 3:
@@ -252,8 +254,8 @@ while True:
     print(f'Current High Level State: {currentHighLevelState}')
     if currentHighLevelState is HighLevelState.Stir:
         print(f'  Stirring: {stirState}')
-        time.sleep(1)
-        continue
+        # time.sleep(1)
+        # continue
         if stirState is StirStates.StirA:
             # Stir A
             print(f'    Stirring A')
@@ -463,13 +465,21 @@ while True:
 
     elif currentHighLevelState is HighLevelState.Drop:
         print(f'  Moving to safe zone!')
-        runPath("DropSafeZone")
+        sendCommands([
+            # Up
+            f'G1 Z{Z_LIFT} F4000',
+            f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_LIFT} F4000',
+            f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_DOWN} F4000',
+            # Wait
+            "M400"
+        ])
 
         print(f'  Dropping!!')
         # TODO issue command to drop!
+        subprocess.run(["say", "yote", "the", "onion"])
 
         print(f' Waiting for drop to complete...')
-        time.sleep(5)
+        time.sleep(15)
         print(f' Done waiting!')
 
         currentHighLevelState = HighLevelState.Stir
