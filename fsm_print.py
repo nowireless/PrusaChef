@@ -144,6 +144,26 @@ warmedOrder = [
 sendFile("./setup.gcode")
 
 while True:
+    print()
+    print()
+    print()
+
+    print("Stir State")
+    print(f"  {stirState}")
+    print("Started cooking seconds ago")
+    print(f"  A: {time.time()- startedCooking[StirZones.A]}")
+    print(f"  B: {time.time()- startedCooking[StirZones.B]}")
+    print(f"  C: {time.time()- startedCooking[StirZones.C]}")
+
+    print(f"Warming zone fullness")
+    print(f"  A: {warmingZones[WarmingZone.A]}/4")
+    print(f"  B: {warmingZones[WarmingZone.B]}/4")
+    print(f"  C: {warmingZones[WarmingZone.C]}/4")
+
+    print(f"Warmed order")
+    print(f"  Oldest: {warmedOrder[0]}")
+    print(f"  Newest: {warmedOrder[-1]}")
+    print(f"  Size: {len(warmedOrder)}")
 
     #
     # Read world
