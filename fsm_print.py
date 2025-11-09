@@ -89,7 +89,13 @@ X_SPATULA_COOKING_START = 250
 X_SPATULA_COOKING_JUST_BEFORE_START = 210
 X_SPATULA_COOKING_COOKING_END = 110
 X_SPATULA_COOKING_END = 80
-X_SAFE_SPOT=80
+X_DISPENSE_SPOT_1=16*4
+X_DISPENSE_SPOT_2=16*3
+X_DISPENSE_SPOT_3=16*2
+X_DISPENSE_SPOT_4=16*1
+X_DISPENSE_SPOT_5=16*0
+
+X_SAFE_SPOT=200
 
 X_SPATULA_SHAKE_START = 50
 X_SPATULA_SHAKE_END = 40
@@ -171,9 +177,9 @@ while True:
     print(f"  {stirState}")
     print(f"  Do Salt: {doSalt}")
     print("Started cooking seconds ago")
-    print(f"  A: {time.time()- startedCooking[StirZones.A]}")
-    print(f"  B: {time.time()- startedCooking[StirZones.B]}")
-    print(f"  C: {time.time()- startedCooking[StirZones.C]}")
+    print(f"  A: {time.time()- startedCooking[StirZones.A] if startedCooking[StirZones.A] is not None else "none"}")
+    print(f"  B: {time.time()- startedCooking[StirZones.B] if startedCooking[StirZones.B] is not None else "none"}")
+    print(f"  C: {time.time()- startedCooking[StirZones.C] if startedCooking[StirZones.C] is not None else "none"}")
 
     print(f"Warming zone fullness")
     print(f"  A: {warmingZones[WarmingZone.A]}/4")
@@ -206,14 +212,14 @@ while True:
         # Check Zones cooking time
         # Lowest priority
         now = time.time()
-        if (now - startedCooking[StirZones.A]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.A] < 4:
+        if startedCooking[StirZones.A] is not None and (now - startedCooking[StirZones.A]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.A] < 3:
             print("CHANGE: Onion in stir zone A is cooked and warming zone A is not full, going to warm A")
             currentHighLevelState = HighLevelState.WarmA
-        elif (now - startedCooking[StirZones.B]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.B] < 4:
+        elif startedCooking[StirZones.B] is not None and (now - startedCooking[StirZones.B]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.B] < 3:
             print("CHANGE: Onion in stir zone B is cooked and warming zone B is not full, going to warm A")
             currentHighLevelState = HighLevelState.WarmB
-        elif (now - startedCooking[StirZones.C]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.C] < 4:
-            print("CHANGE: Onion in stir zone C is cooked and warming zone C is not full, going to warm A")
+        elif startedCooking[StirZones.C] is not None and (now - startedCooking[StirZones.C]) > COOK_TIME_SECONDS and warmingZones[WarmingZone.C] < 3:
+            print("CHANGE: Onion in stir zone C is cooked and warming zone C is not full, going to warm C")
             currentHighLevelState = HighLevelState.WarmC
 
         # Drop new onion
@@ -246,6 +252,8 @@ while True:
     print(f'Current High Level State: {currentHighLevelState}')
     if currentHighLevelState is HighLevelState.Stir:
         print(f'  Stirring: {stirState}')
+        time.sleep(1)
+        continue
         if stirState is StirStates.StirA:
             # Stir A
             print(f'    Stirring A')
@@ -545,33 +553,58 @@ while True:
         currentHighLevelState = HighLevelState.Stir
 
     elif currentHighLevelState is HighLevelState.Dispense:
-        oldestWarmedZone, oldestWarmedSlot = warmedOrder.pop()
+        oldestWarmedZone, oldestWarmedSlot = warmedOrder.pop(0)
         print(f"  Oldest Warmed Zone: {oldestWarmedZone}:{oldestWarmedSlot}")
-
-        print(f"  Moving to safe spot")
-        sendCommands([
-            # Up
-            f'G1 Z{Z_LIFT} F4000',
-            f'G1 Y{Y_ZONE_B} X{X_SAFE_SPOT} Z{Z_LIFT} F4000',
-            # Wait
-            "M400"
-        ])
-
 
         if oldestWarmedZone == WarmingZone.A:
             if warmingZones[WarmingZone.A] == 4:
                 # RUN PATH
-                runPath("DispenseA1")
+                print("  DispenseA1")
+                sendCommands([
+                    # PUSH
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_1} Z{Z_LIFT} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_1} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_2} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_1} Z{Z_LIFT} F4000',
+                    # Wait
+                    "M400"
+                ])
             elif  warmingZones[WarmingZone.A] == 3:
                 # RUN PATH
-                runPath("DispenseA2")
+                print("  DispenseA2")
+                sendCommands([
+                    # PUSH
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_2} Z{Z_LIFT} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_2} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_3} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_2} Z{Z_LIFT} F4000',
+                    # Wait
+                    "M400"
+                ])
             elif  warmingZones[WarmingZone.A] == 2:
                 # RUN PATH
-                runPath("DispenseA3")
-                warmedOrder.append((WarmingZone.A, 3))
+                print("  DispenseA3")
+                sendCommands([
+                    # PUSH
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_3} Z{Z_LIFT} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_3} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_4} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_3} Z{Z_LIFT} F4000',
+                    # Wait
+                    "M400"
+                ])
             elif  warmingZones[WarmingZone.A] == 1:
                 # RUN PATH
-                runPath("DispenseA4")
+                print("  DispenseA4")
+                sendCommands([
+                    # PUSH
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_4} Z{Z_LIFT} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_4} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_5} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_4} Z{Z_LIFT} F4000',
+                    # Wait
+                    "M400"
+                ])
             else:
                 print(f'Uhhhh the warming zone A is empty, whyyyyy')
                 continue
@@ -581,40 +614,127 @@ while True:
         elif oldestWarmedZone == WarmingZone.B:
             if warmingZones[WarmingZone.B] == 4:
                 # RUN PATH
-                runPath("DispenseB1")
+                print("DispenseB1")
+                sendCommands([
+                    # PUSH
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_1} Z{Z_LIFT} F4000',
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_1} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_2} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_1} Z{Z_LIFT} F4000',
+                    # Wait
+                    "M400"
+                ])
             elif  warmingZones[WarmingZone.B] == 3:
                 # RUN PATH
-                runPath("DispenseB2")
+                print("DispenseB2")
+                sendCommands([
+                    # PUSH
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_2} Z{Z_LIFT} F4000',
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_2} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_3} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_2} Z{Z_LIFT} F4000',
+                    # Wait
+                    "M400"
+                ])
             elif  warmingZones[WarmingZone.B] == 2:
                 # RUN PATH
-                runPath("DispenseB3")
+                print("DispenseB3")
+                sendCommands([
+                    # PUSH
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_3} Z{Z_LIFT} F4000',
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_3} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_4} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_3} Z{Z_LIFT} F4000',
+                    # Wait
+                    "M400"
+                ])
             elif  warmingZones[WarmingZone.B] == 1:
                 # RUN PATH
-                runPath("DispenseB4")
+                print("DispenseB4")
+                sendCommands([
+                    # PUSH
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_4} Z{Z_LIFT} F4000',
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_4} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_5} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_B} X{X_DISPENSE_SPOT_4} Z{Z_LIFT} F4000',
+                    # Wait
+                    "M400"
+                ])
             else:
                 print(f'Uhhhh the warming zone C is empty, whyyyyy')
                 continue
 
+            print("  Reducing Zone B")
             warmingZones[WarmingZone.B] -= 1
             currentHighLevelState = HighLevelState.Stir
         elif oldestWarmedZone == WarmingZone.C:
             if warmingZones[WarmingZone.C] == 4:
                 # RUN PATH
-                runPath("DispenseC1")
+                print("DispenseC1")
+                sendCommands([
+                    # PUSH
+                    f'G1 Y{Y_ZONE_C} X{X_DISPENSE_SPOT_1} Z{Z_LIFT} F4000',
+                    f'G1 Y{Y_ZONE_C} X{X_DISPENSE_SPOT_1} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_C} X{X_DISPENSE_SPOT_2} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_C} X{X_DISPENSE_SPOT_1} Z{Z_LIFT} F4000',
+                    # Wait
+                    "M400"
+                ])
             elif  warmingZones[WarmingZone.C] == 3:
                 # RUN PATH
-                runPath("DispenseC2")
+                print("DispenseC2")
+                sendCommands([
+                    # PUSH
+                    f'G1 Y{Y_ZONE_C} X{X_DISPENSE_SPOT_2} Z{Z_LIFT} F4000',
+                    f'G1 Y{Y_ZONE_C} X{X_DISPENSE_SPOT_2} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_C} X{X_DISPENSE_SPOT_3} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_C} X{X_DISPENSE_SPOT_2} Z{Z_LIFT} F4000',
+                    # Wait
+                    "M400"
+                ])
             elif  warmingZones[WarmingZone.C] == 2:
                 # RUN PATH
-                runPath("DispenseC3")
+                print("DispenseC3")
+                sendCommands([
+                    # PUSH
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_3} Z{Z_LIFT} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_3} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_4} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_3} Z{Z_LIFT} F4000',
+                    # Wait
+                    "M400"
+                ])
             elif  warmingZones[WarmingZone.C] == 1:
                 # RUN PATH
-                runPath("DispenseC4")
+                print("DispenseC4")
+                sendCommands([
+                    # PUSH
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_4} Z{Z_LIFT} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_4} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_5} Z{Z_DOWN} F4000',
+                    f'G1 Y{Y_ZONE_A} X{X_DISPENSE_SPOT_4} Z{Z_LIFT} F4000',
+                    # Wait
+                    "M400"
+                ])
             else:
                 print(f'Uhhhh the warming zone C is empty, whyyyyy')
                 continue
+            print("  Reducing Zone C")
             warmingZones[WarmingZone.C] -= 1
             currentHighLevelState = HighLevelState.Stir
+            
+        print(f"  Moving to safe spot")
+        sendCommands([
+            # Up
+            f'G1 Z{Z_LIFT} F4000',
+            f'G1 Y{Y_ZONE_B} X{X_SAFE_SPOT} Z{Z_LIFT} F4000',
+            # Wait
+            "M400"
+        ])
+
+        print(f"  Firing!!!!!!!")
+        time.sleep(5)
+
         
     else:
         print(f'Unknown current high level state: {currentHighLevelState}')
