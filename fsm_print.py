@@ -6,8 +6,13 @@ import sys
 import time
 from enum import Enum
 from datetime import datetime
+# from flask import Flask
+
 
 from transitions import Machine
+
+
+# app = Flask(__name__)
 
 
 # class ChefPrusaState(object):
@@ -84,6 +89,7 @@ X_SPATULA_COOKING_START = 250
 X_SPATULA_COOKING_JUST_BEFORE_START = 210
 X_SPATULA_COOKING_COOKING_END = 110
 X_SPATULA_COOKING_END = 80
+X_SAFE_SPOT=80
 
 X_SPATULA_SHAKE_START = 50
 X_SPATULA_SHAKE_END = 40
@@ -145,6 +151,9 @@ warmedOrder = [
     (WarmingZone.C, 1),
 ]
 
+# Button
+lastButton = False
+
 
 #
 # Main
@@ -182,6 +191,12 @@ while True:
 
     # TODO read from arduino or something
     buttonPressed = False
+    with open('button', 'r') as f:
+        if f.readline().strip() == "1":
+            buttonPressed = True
+    print(f"Button Press")
+    print(f"  {buttonPressed}")
+
 
     #
     # Force Transitions between high level states
@@ -219,12 +234,14 @@ while True:
 
         # Button Pressed
         # Highest priority
-        if buttonPressed:
+        if not lastButton and buttonPressed:
             print("CHANGE: Button pressed, going to dispense")
             currentHighLevelState = HighLevelState.Dispense
+        lastButton = buttonPressed
 
-
-    # TODO sensors
+    # DEBUG
+    # time.sleep(1)
+    # continue
 
     print(f'Current High Level State: {currentHighLevelState}')
     if currentHighLevelState is HighLevelState.Stir:
@@ -530,6 +547,16 @@ while True:
     elif currentHighLevelState is HighLevelState.Dispense:
         oldestWarmedZone, oldestWarmedSlot = warmedOrder.pop()
         print(f"  Oldest Warmed Zone: {oldestWarmedZone}:{oldestWarmedSlot}")
+
+        print(f"  Moving to safe spot")
+        sendCommands([
+            # Up
+            f'G1 Z{Z_LIFT} F4000',
+            f'G1 Y{Y_ZONE_B} X{X_SAFE_SPOT} Z{Z_LIFT} F4000',
+            # Wait
+            "M400"
+        ])
+
 
         if oldestWarmedZone == WarmingZone.A:
             if warmingZones[WarmingZone.A] == 4:
