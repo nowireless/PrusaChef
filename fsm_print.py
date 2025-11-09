@@ -27,8 +27,10 @@ def sendFile(file):
 
 def sendCommands(gcodeToSend):
     for line in gcodeToSend:
-        if not (line[0] == "M" or line[0] == "G"):
+        if line == "" or not (line[0] == "M" or line[0] == "G"):
+            print("-->Empty Line:", line)
             continue
+        
         print("-->Printer:", line)
         ser.write((line + "\n").encode())
 
@@ -99,11 +101,7 @@ wantedHighLevelState = HighLevelState.Stir
 
 # Stir
 stirState = StirStates.StirA
-doSalt = {
-    StirStates.StirA: 0,
-    StirStates.StirB: 0,
-    StirStates.StirC: 0,
-}
+doSalt = False
 
 class StirZones(Enum):
     A = 1
@@ -162,6 +160,7 @@ while True:
 
     print("Stir State")
     print(f"  {stirState}")
+    print(f"  Do Salt: {doSalt}")
     print("Started cooking seconds ago")
     print(f"  A: {time.time()- startedCooking[StirZones.A]}")
     print(f"  B: {time.time()- startedCooking[StirZones.B]}")
@@ -263,32 +262,32 @@ while True:
                 f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_LIFT} F4000',
 
                 # SHAKE
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_A} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
 
                 # Start
                 f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_DOWN} F4000',
@@ -331,32 +330,32 @@ while True:
                 f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_START} Z{Z_LIFT} F4000',
 
                 # SHAKE
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_B} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
 
 
                 # Start
@@ -398,32 +397,32 @@ while True:
                 f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_START} Z{Z_LIFT} F4000',
 
                 # SHAKE
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000',
-                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000',
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000'  if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000'  if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000'  if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000'  if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000'  if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_START} Z{Z_LIFT} F4000' if doSalt else "",
+                f'G1 Y{Y_ZONE_SHAKE_C} X{X_SPATULA_SHAKE_END} Z{Z_LIFT} F4000' if doSalt else "",
 
                 # Start
                 f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_START} Z{Z_DOWN} F4000',
