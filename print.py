@@ -10,7 +10,7 @@ gcodeToSend = ""
 with open(sys.argv[1], 'r') as f:
     gcodeToSend = f.readlines()
 
-with serial.Serial('/dev/cu.usbmodem1101', 115200) as ser:
+with serial.Serial('/dev/cu.usbmodem2101', 115200) as ser:
     time.sleep(2)
     for line in gcodeToSend:
         if not (line[0] == "M" or line[0] == "G"):
