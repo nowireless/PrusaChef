@@ -207,31 +207,31 @@ while True:
 
             sendCommands([
                 # Move to start
-                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_DOWN} F4000',
 
                 # Move to cooking end
-                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_COOKING_END} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_COOKING_END} Z{Z_DOWN} F4000',
 
                 # Move move up
-                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_COOKING_END} Z{Z_LIFT}',
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_COOKING_END} Z{Z_LIFT} F4000',
 
                 # Move lifted up to end
-                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_END} Z{Z_LIFT}',
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_END} Z{Z_LIFT} F4000',
 
                 # Down
-                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_END} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_END} Z{Z_DOWN} F4000',
 
                 # GO back to a little before start
-                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_DOWN} F4000',
 
                 # Up
-                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_LIFT}',
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_LIFT} F4000',
 
                 # BACK but up
-                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_LIFT}',
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_LIFT} F4000',
 
                 # Start
-                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_DOWN} F4000',
 
                 # Wait
                 "M400"
@@ -247,31 +247,31 @@ while True:
 
             sendCommands([
                 # Move to start
-                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_START} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_START} Z{Z_DOWN} F4000',
 
                 # Move to cooking end
-                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_COOKING_END} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_COOKING_END} Z{Z_DOWN} F4000',
 
                 # Move move up
-                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_COOKING_END} Z{Z_LIFT}',
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_COOKING_END} Z{Z_LIFT} F4000',
 
                 # Move lifted up to end
-                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_END} Z{Z_LIFT}',
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_END} Z{Z_LIFT} F4000',
 
                 # Down
-                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_END} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_END} Z{Z_DOWN} F4000',
 
                 # GO back to a little before start
-                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_DOWN} F4000',
 
                 # Up
-                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_LIFT}',
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_LIFT} F4000',
 
                 # BACK but up
-                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_START} Z{Z_LIFT}',
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_START} Z{Z_LIFT} F4000',
 
                 # Start
-                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_START} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_START} Z{Z_DOWN} F4000',
 
                 # Wait
                 "M400"
@@ -285,31 +285,31 @@ while True:
             # RUN PATH
             sendCommands([
                 # Move to start
-                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_START} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_START} Z{Z_DOWN} F4000',
 
                 # Move to cooking end
-                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_COOKING_END} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_COOKING_END} Z{Z_DOWN} F4000',
 
                 # Move move up
-                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_COOKING_END} Z{Z_LIFT}',
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_COOKING_END} Z{Z_LIFT} F4000',
 
                 # Move lifted up to end
-                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_END} Z{Z_LIFT}',
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_END} Z{Z_LIFT} F4000',
 
                 # Down
-                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_END} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_END} Z{Z_DOWN} F4000',
 
                 # GO back to a little before start
-                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_DOWN} F4000',
 
                 # Up
-                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_LIFT}',
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_LIFT} F4000',
 
                 # BACK but up
-                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_START} Z{Z_LIFT}',
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_START} Z{Z_LIFT} F4000',
 
                 # Start
-                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_START} Z{Z_DOWN}',
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_START} Z{Z_DOWN} F4000',
 
                 # Wait
                 "M400"
