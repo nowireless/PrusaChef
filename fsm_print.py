@@ -29,13 +29,13 @@ def sendCommands(gcodeToSend):
     for line in gcodeToSend:
         if not (line[0] == "M" or line[0] == "G"):
             continue
-        print("->Printer:", line)
+        print("-->Printer:", line)
         ser.write((line + "\n").encode())
 
         # Send, and wait for ok
         while True:
             resp = ser.readline().decode().strip()
-            print("<-Printer:", resp)
+            print("<--Printer:", resp)
             
 
             if resp in ["ok", "Done printing file"]:
@@ -43,9 +43,9 @@ def sendCommands(gcodeToSend):
 
 
 def runPath(path):
-    print(f"->Printer: Running path: {path}")
+    print(f"-->Printer: Running path: {path}")
     time.sleep(1.0)
-    print(f"->Printer: Done with path: {path}")
+    print(f"-->Printer: Done with path: {path}")
 
 #
 # Enums
