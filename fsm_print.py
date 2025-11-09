@@ -19,6 +19,7 @@ from transitions import Machine
 def runPath(path):
     print(f"->Printer: Running path: {path}")
     time.sleep(1.0)
+    print(f"->Printer: Done with path: {path}")
 
 #
 # Enums
@@ -96,7 +97,8 @@ warmedOrder = [
 ]
 
 
-def tick():
+while True:
+
     #
     # Read world
     #
@@ -176,7 +178,7 @@ def tick():
             stirState = StirStates.StirA
         else:
             print(f'Unknown last stir state: {stirState}')
-            return
+            continue
 
     elif currentHighLevelState is HighLevelState.Drop:
         print(f'  Moving to safe zone!')
@@ -211,7 +213,7 @@ def tick():
             warmedOrder.append((WarmingZone.A, 4))
         else:
             print(f'Uhhhh the warming zone A is full, why did you drop an onion')
-            return
+            continue
         
         # Advance
         warmingZones[WarmingZone.A] += 1
@@ -237,7 +239,7 @@ def tick():
             warmedOrder.append((WarmingZone.B, 4))
         else:
             print(f'Uhhhh the warming zone B is full, why did you drop an onion')
-            return
+            continue
         # Advance
         warmingZones[WarmingZone.B] += 1
         startedCooking[StirZones.B] = None
@@ -262,7 +264,7 @@ def tick():
             warmedOrder.append((WarmingZone.C, 4))
         else:
             print(f'Uhhhh the warming zone C is full, why did you drop an onion')
-            return
+            continue
 
         # Advance
         warmingZones[WarmingZone.C] += 1
@@ -289,7 +291,7 @@ def tick():
                 runPath("DispenseA4")
             else:
                 print(f'Uhhhh the warming zone A is empty, whyyyyy')
-                return
+                continue
 
             warmingZones[WarmingZone.A] -= 1
             currentHighLevelState = HighLevelState.Stir
@@ -308,7 +310,7 @@ def tick():
                 runPath("DispenseB4")
             else:
                 print(f'Uhhhh the warming zone C is empty, whyyyyy')
-                return
+                continue
 
             warmingZones[WarmingZone.B] -= 1
             currentHighLevelState = HighLevelState.Stir
@@ -327,7 +329,7 @@ def tick():
                 runPath("DispenseC4")
             else:
                 print(f'Uhhhh the warming zone C is empty, whyyyyy')
-                return
+                continue
             warmingZones[WarmingZone.C] -= 1
             currentHighLevelState = HighLevelState.Stir
         
@@ -335,5 +337,5 @@ def tick():
         print(f'Unknown current high level state: {currentHighLevelState}')
 
 
-if __name__ == "__main__":
-    tick()
+    # TODO one shot it
+    # exit(0)
