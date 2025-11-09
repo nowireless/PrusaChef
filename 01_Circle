@@ -83,26 +83,49 @@ M83 ; extruder relative mode
 
 ; x- heat bed
 ; outward/track
-G0 Y00  F4000
+;G0 Y00  F4000
 ; inward/stove
-G0 Y137  F4000
+;G0 Y137  F4000
 
 ; y - side to side
 ; to spatula 
-G0 X0 F5000
+;G0 X0 F5000
 ; away spatula 
-G0 X249 F5000
+;G0 X249 F5000
 
 ; z - up/down
-; down fully - 2 notches down after touching
-G0 Z0 F4000
+; down fully - 2 notches down after touching, I guess one turn 
+;G0 Z0 F4000
 
 ; little above
-G0 Z4 F4000
+;G0 Z4 F4000
 
-G0 Z145 F4000
+;G0 Z145 F4000
 
 
+; Home
+;G0 X0 Y0 Z0 F4000
+
+; Sweep the pan low
+;G0 X0   Y0   Z0 F4000
+;G0 X0   Y137 Z0 F4000
+;G0 X249 Y137 Z0 F4000
+;G0 X249 Y0   Z0 F4000
+;G0 X0   Y0   Z0 F4000
+
+; Sweep the pan low
+;G0 X0   Y0   Z3 F4000
+;G0 X0   Y137 Z3 F4000
+;G0 X249 Y137 Z3 F4000
+;G0 X249 Y0   Z3 F4000
+;G0 X0   Y0   Z3 F4000
+
+G1 X249   Y0   Z0 F4000
+G1 X0   Y0   Z0 F4000
+G1 X100   Y0   Z30 F4000
+G1 X30    Y0   Z30 F4000
+G1 X30    Y0   Z0 F4000
+G1 X249   Y0   Z0 F4000
 
 ; Wait for completion
 M400
