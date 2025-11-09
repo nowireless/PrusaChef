@@ -1,0 +1,59 @@
+digraph G {
+
+    graph [fontsize=10 fontname="Verdana" compound=true];
+    node [shape=record fontsize=10 fontname="Verdana"];
+
+    subgraph cluster_0 {
+        node [style=filled];
+        "Item 1" "Item 2";
+        label = "Container A";
+        color=blue;
+    }
+
+    subgraph cluster_1 {
+        node [style=filled];
+        "Item 3" "Item 4";
+        label = "Container B";
+        color=blue;
+    }
+
+    subgraph cluster_2 {
+        node [style=filled];
+        "Item 5" "Item 6";
+        label = "Container C";
+        color=blue;
+    }
+
+    // // Edges between nodes render fine
+    // "Item 1" -> "Item 2";
+    // "Item 2" -> "Item 3";
+
+    // // Edges that directly connect one cluster to another
+    // "Item 1" -> "Item 3" [ltail=cluster_0 lhead=cluster_1];
+    // "Item 1" -> "Item 5" [ltail=cluster_0 lhead=cluster_2];
+
+    // StirA -> StirB [label="Machine Idle"]
+    // StirB -> StirC [label="Machine Idle"]
+    // StirC -> StirA [label="Machine Idle"]
+
+    // StirA -> WarmA [label="When Onion A is ready"]
+    // StirB -> WarmB [label="When Onion B is ready"]
+    // StirC -> WarmC [label="When Onion C is ready"]
+
+
+    subgraph DispenseA {
+        node [style=filled];
+        label = "Dispense A";
+        "B" "D"
+        color=blue;
+    }
+
+    subgraph clusterA {
+        node [style=filled];
+        label = "Container D";
+        color=blue;
+        "Item 7" "Item 8";
+    }
+
+    // WarmA -> B [ltail=WarmA lhead=DispenseA];
+}

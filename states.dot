@@ -1,0 +1,120 @@
+
+digraph G {
+    graph [fontsize=10 fontname="Verdana" compound=true];
+    // subgraph InterruptState {
+    //     InterruptDispenseOnion
+    //     OnionCooked
+    // }
+
+
+    subgraph cluster_stir_idle {
+        // node [style=filled];
+        label = "Stir (idle)";
+
+        EnterIdle -> StirA [label="When last stir was C"]
+        EnterIdle -> StirB [label="When last stir was A"]
+        EnterIdle -> StirC [label="When last stir was B"]
+
+        StirA -> StirB [label="Machine Idle"]
+        StirB -> StirC [label="Machine Idle"]
+        StirC -> StirA [label="Machine Idle"]
+
+        color=red;
+    }
+
+    StirA -> WarmA [label="When Onion A is ready & Slot A is not full"] [ltail=cluster_stir_idle,lhead=cluster_warm_a];
+    StirB -> WarmB [label="When Onion B is ready & Slot B is not full"] [ltail=cluster_stir_idle,lhead=cluster_warm_b];
+    StirC -> WarmC [label="When Onion C is ready & Slot C is not full"] [ltail=cluster_stir_idle,lhead=cluster_warm_c];
+
+    StirA -> Dispense [label="When button is pressed"] [ltail=cluster_stir_idle,lhead=cluster_dispense];
+
+    StirA -> EnterDrop [label="When Stir Zone is empty"] [ltail=cluster_stir_idle,lhead=cluster_dispense];
+
+    subgraph cluster_drop {
+        label = "Drop";
+
+        EnterDrop -> GoToSafeZoneDrop -> WaitForDrop
+        color=orange;
+    }
+    WaitForDrop -> EnterIdle [ltail=cluster_drop,lhead=cluster_stir_idle]
+
+    subgraph cluster_warm_a {
+        // node [style=filled];
+        label = "Warm A";
+
+        WarmA
+
+        WarmA -> WarmSlotA1 [label="Slot A 3/4 full"]
+        WarmA -> WarmSlotA2 [label="Slot A 2/4 full"]
+        WarmA -> WarmSlotA3 [label="Slot A 1/4 full"]
+        WarmA -> WarmSlotA4 [label="Slot A 0/4 full"]
+        
+        color=blue;
+    }
+    WarmSlotA1 -> EnterIdle [ltail=cluster_warm_a,lhead=cluster_stir_idle]
+
+
+
+    subgraph cluster_warm_b {
+        // node [style=filled];
+        label = "Warm B";
+
+        WarmB
+
+        WarmB -> WarmSlotB1 [label="Slot B 3/4 full"]
+        WarmB -> WarmSlotB2 [label="Slot B 2/4 full"]
+        WarmB -> WarmSlotB3 [label="Slot B 1/4 full"]
+        WarmB -> WarmSlotB4 [label="Slot B 0/4 full"]
+        
+        color=blue;
+    }
+    WarmSlotB1 -> EnterIdle [ltail=cluster_warm_b,lhead=cluster_stir_idle]
+
+
+    subgraph cluster_warm_c {
+        node [style=filled];
+        label = "Warm C";
+
+        WarmC
+
+        WarmC -> WarmSlotC1 [label="Slot C 3/4 full"]
+        WarmC -> WarmSlotC2 [label="Slot C 2/4 full"]
+        WarmC -> WarmSlotC3 [label="Slot C 1/4 full"]
+        WarmC -> WarmSlotC4 [label="Slot C 0/4 full"]
+        
+        color=blue;
+    }
+    WarmSlotC1 -> EnterIdle [ltail=cluster_warm_c,lhead=cluster_stir_idle]
+
+
+    
+
+    subgraph cluster_dispense {
+        node [style=filled];
+        label = "Dispense";
+
+        Dispense [shape=diamond] [label="Use a LIFO to determine slot to dispense"]
+
+        Dispense -> DispenseSlotA
+        Dispense -> DispenseSlotB
+        Dispense -> DispenseSlotC
+
+        DispenseSlotA -> DispenseSlotA1 [label="Slot A 4/4 full"] 
+        DispenseSlotA -> DispenseSlotA2 [label="Slot A 3/4 full"]
+        DispenseSlotA -> DispenseSlotA3 [label="Slot A 2/4 full"]
+        DispenseSlotA -> DispenseSlotA4 [label="Slot A 1/4 full"]
+
+        DispenseSlotB -> DispenseSlotB1 [label="Slot B 4/4 full"] 
+        DispenseSlotB -> DispenseSlotB2 [label="Slot B 3/4 full"]
+        DispenseSlotB -> DispenseSlotB3 [label="Slot B 2/4 full"]
+        DispenseSlotB -> DispenseSlotB4 [label="Slot B 1/4 full"]
+
+        DispenseSlotC -> DispenseSlotC1 [label="Slot C 4/4 full"] 
+        DispenseSlotC -> DispenseSlotC2 [label="Slot C 3/4 full"]
+        DispenseSlotC -> DispenseSlotC3 [label="Slot C 2/4 full"]
+        DispenseSlotC -> DispenseSlotC4 [label="Slot C 1/4 full"]
+        color=green;
+    }
+    DispenseSlotA1 -> EnterIdle [ltail=cluster_dispense,lhead=cluster_stir_idle]
+
+}
