@@ -16,6 +16,32 @@ from transitions import Machine
 #         "StirA", "StirB", "StirC"
 #     ]
 
+ser = serial.Serial('/dev/cu.usbmodem2101', 115200)
+
+def sendFile(file):
+    print(f'Sending file: {file}')
+    with open(file, 'r') as f:
+        gcodeToSend = f.readlines()
+
+    sendCommands(gcodeToSend)
+
+def sendCommands(gcodeToSend):
+    for line in gcodeToSend:
+        if not (line[0] == "M" or line[0] == "G"):
+            continue
+        print("->Printer:", line)
+        ser.write((line + "\n").encode())
+
+        # Send, and wait for ok
+        while True:
+            resp = ser.readline().decode().strip()
+            print("<-Printer:", resp)
+            
+
+            if resp in ["ok", "Done printing file"]:
+                break
+
+
 def runPath(path):
     print(f"->Printer: Running path: {path}")
     time.sleep(1.0)
@@ -44,6 +70,19 @@ class StirStates(Enum):
 #
 COOK_TIME_SECONDS = 10*60
 
+Y_ZONE_A = 0
+Y_ZONE_B = 68
+Y_ZONE_C = 130
+
+X_SPATULA_COOKING_START = 250
+X_SPATULA_COOKING_JUST_BEFORE_START = 210
+X_SPATULA_COOKING_COOKING_END = 110
+X_SPATULA_COOKING_END = 80
+
+Z_DOWN = 0
+Z_LIFT = 50
+
+
 #
 # State data
 #
@@ -52,7 +91,7 @@ currentHighLevelState = HighLevelState.Stir
 wantedHighLevelState = HighLevelState.Stir
 
 # Stir
-stirState = StirStates.StirC
+stirState = StirStates.StirA
 
 class StirZones(Enum):
     A = 1
@@ -96,6 +135,13 @@ warmedOrder = [
     (WarmingZone.C, 1),
 ]
 
+
+#
+# Main
+#
+
+# Send GCode setup
+sendFile("./setup.gcode")
 
 while True:
 
@@ -151,13 +197,45 @@ while True:
 
     print(f'Current High Level State: {currentHighLevelState}')
     if currentHighLevelState is HighLevelState.Stir:
-        print(f'  Last Stirred: {stirState}')
+        print(f'  Stirring: {stirState}')
         if stirState is StirStates.StirA:
             # Stir A
             print(f'    Stirring A')
 
             # RUN PATH
-            runPath("StirA")
+            # runPath("StirA")
+
+            sendCommands([
+                # Move to start
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_DOWN}',
+
+                # Move to cooking end
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_COOKING_END} Z{Z_DOWN}',
+
+                # Move move up
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_COOKING_END} Z{Z_LIFT}',
+
+                # Move lifted up to end
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_END} Z{Z_LIFT}',
+
+                # Down
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_END} Z{Z_DOWN}',
+
+                # GO back to a little before start
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_DOWN}',
+
+                # Up
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_LIFT}',
+
+                # BACK but up
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_LIFT}',
+
+                # Start
+                f'G1 Y{Y_ZONE_A} X{X_SPATULA_COOKING_START} Z{Z_DOWN}',
+
+                # Wait
+                "M400"
+            ])
 
             stirState = StirStates.StirB
         elif stirState is StirStates.StirB:
@@ -165,7 +243,39 @@ while True:
             print(f'    Stirring B')
 
             # RUN PATH
-            runPath("StirB")
+            # runPath("StirB")
+
+            sendCommands([
+                # Move to start
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_START} Z{Z_DOWN}',
+
+                # Move to cooking end
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_COOKING_END} Z{Z_DOWN}',
+
+                # Move move up
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_COOKING_END} Z{Z_LIFT}',
+
+                # Move lifted up to end
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_END} Z{Z_LIFT}',
+
+                # Down
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_END} Z{Z_DOWN}',
+
+                # GO back to a little before start
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_DOWN}',
+
+                # Up
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_LIFT}',
+
+                # BACK but up
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_START} Z{Z_LIFT}',
+
+                # Start
+                f'G1 Y{Y_ZONE_B} X{X_SPATULA_COOKING_START} Z{Z_DOWN}',
+
+                # Wait
+                "M400"
+            ])
 
             stirState = StirStates.StirC
         elif stirState is StirStates.StirC:
@@ -173,7 +283,37 @@ while True:
             print(f'    Stirring C')
 
             # RUN PATH
-            runPath("StirC")
+            sendCommands([
+                # Move to start
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_START} Z{Z_DOWN}',
+
+                # Move to cooking end
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_COOKING_END} Z{Z_DOWN}',
+
+                # Move move up
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_COOKING_END} Z{Z_LIFT}',
+
+                # Move lifted up to end
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_END} Z{Z_LIFT}',
+
+                # Down
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_END} Z{Z_DOWN}',
+
+                # GO back to a little before start
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_DOWN}',
+
+                # Up
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_JUST_BEFORE_START} Z{Z_LIFT}',
+
+                # BACK but up
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_START} Z{Z_LIFT}',
+
+                # Start
+                f'G1 Y{Y_ZONE_C} X{X_SPATULA_COOKING_START} Z{Z_DOWN}',
+
+                # Wait
+                "M400"
+            ])
 
             stirState = StirStates.StirA
         else:
