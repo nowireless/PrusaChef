@@ -78,7 +78,10 @@ def getButtonState():
         return False
     
 def doThrow():
+    print("Doing get on: http://192.168.4.1/button")
     r = requests.get("http://192.168.4.1/trigger")
+    print(f"  Status: {r.status_code}")
+    print(f"  JSON: {r.json()}")
     time.sleep(10)
 
 
@@ -109,19 +112,19 @@ Y_ZONE_A = 0
 Y_ZONE_B = 68
 Y_ZONE_C = 130
 
-Y_ZONE_SHAKE_A = Y_ZONE_A + 20
-Y_ZONE_SHAKE_B = Y_ZONE_B + 20
-Y_ZONE_SHAKE_C = Y_ZONE_C + 20
+Y_ZONE_SHAKE_A = Y_ZONE_A + 50
+Y_ZONE_SHAKE_B = Y_ZONE_B + 50
+Y_ZONE_SHAKE_C = Y_ZONE_C + 50
 
 X_SPATULA_COOKING_START = 250
 X_SPATULA_COOKING_JUST_BEFORE_START = 210
 X_SPATULA_COOKING_COOKING_END = 110
 X_SPATULA_COOKING_END = 80
-X_DISPENSE_SPOT_1=16*4
-X_DISPENSE_SPOT_2=16*3
-X_DISPENSE_SPOT_3=16*2
-X_DISPENSE_SPOT_4=16*1
-X_DISPENSE_SPOT_5=16*0
+X_DISPENSE_SPOT_1=80#80+16*4-20
+X_DISPENSE_SPOT_2=0 #80+16*3-20
+X_DISPENSE_SPOT_3=80+16*2-20
+X_DISPENSE_SPOT_4=80+16*1-20
+X_DISPENSE_SPOT_5=80+16*0-20
 
 X_SAFE_SPOT=200
 
